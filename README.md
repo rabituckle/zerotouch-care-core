@@ -104,7 +104,7 @@ Các lệnh dưới đây dùng `python -m zerotouch <chế độ>`. Video và d
 
 ### 1. Video quay sẵn
 
-Đặt video vào `video/`:
+Đặt video ở `https://drive.google.com/drive/folders/1KAz1zWrJ1U4rm_J8pRBJi1W134jHsq-V?usp=sharing` vào `video/`:
 
 ```powershell
 # Chạy lần lượt mọi video trong video/
