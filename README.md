@@ -2,6 +2,10 @@
 
 ZeroTouch Care là project demo giám sát một người qua video. Pipeline nhận hình ảnh từ video, camera điện thoại/webcam/IP camera hoặc mô phỏng; chạy nhận diện tư thế và BiLSTM; ghi sự kiện; rồi phát cảnh báo qua các kênh đã cấu hình. MQTT là luồng sự kiện cho Discord subscriber và mạch ESP32-WROOM.
 
+## Lời cảm ơn
+
+Xin cảm ơn tác giả dự án [egi03/ai-fall-detection-system](https://github.com/egi03/ai-fall-detection-system) vì đã cung cấp lõi pipeline nhận diện tư thế và phân loại té ngã (BiLSTM + FSM) làm nền tảng phát triển cho ZeroTouch Care.
+
 ## Tính năng
 
 - Nhận video từ file, camera điện thoại Android, webcam USB, camera IP/RTSP và dataset CAUCAFall.
