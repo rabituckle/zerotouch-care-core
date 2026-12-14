@@ -1,0 +1,9 @@
+numpy>=1.24
+opencv-python>=4.8
+mediapipe>=0.10.14
+pyyaml>=6.0
+# tuỳ chọn
+requests>=2.31        # Telegram
+paho-mqtt>=1.6.1      # MQTT
+# ultralytics>=8.0    # chỉ khi dùng pose.backend=yolo_pose (luật tư thế, không dùng cho BiLSTM)
+# torch               # chỉ để chạy scripts/verify_numpy_backend.py một lần

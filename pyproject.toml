@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "zerotouch-care-core"
+version = "0.1.0"
+description = "ZeroTouch Care - lõi phát hiện ngã (video quay sẵn / camera điện thoại)"
+requires-python = ">=3.10"
+dependencies = ["numpy", "opencv-python", "mediapipe", "pyyaml"]
+
+[project.scripts]
+zerotouch = "zerotouch.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["zerotouch*"]

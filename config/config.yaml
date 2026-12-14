@@ -1,0 +1,104 @@
+# ZeroTouch Care - Core. Mọi tham số tập trung ở đây.
+# Ghi đè nhanh: --set alarm.confidence_threshold=0.7   hoặc biến môi trường / file .env (xem .env.example)
+
+room_id: room1
+
+source:
+  stream_url: "http://192.168.1.50:8080/video"   # camera điện thoại (IP Webcam); hoặc "0" (webcam), "rtsp://..."
+  rotate: none                  # none | cw | ccw | 180 (điện thoại quay dọc thường cần cw)
+  video_dir: video              # thư mục chứa video quay sẵn
+  caucafall_dir: ""             # thư mục dataset CAUCAFall (chế độ dataset)
+
+timebase:
+  target_fps: 15                # mô hình được huấn luyện ở 15 fps; mọi nguồn được lấy mẫu về nhịp này theo THỜI GIAN
+  max_dt_seconds: 0.5           # khoảng cách tối đa giữa 2 mẫu để tính vận tốc (lớn hơn = coi là gián đoạn)
+
+pose:
+  model_dir: models             # nơi chứa pose_landmarker_*.task (copy từ repo gốc)
+  backend: mediapipe            # mediapipe (dùng được cho model BiLSTM) | yolo_pose (chỉ cho luật tư thế)
+  model_complexity: 1           # MediaPipe: 0 lite, 1 full, 2 heavy
+  min_detection_confidence: 0.5
+  min_tracking_confidence: 0.5
+  keypoint_confidence_threshold: 0.5
+  yolo_model: yolov8n-pose.pt
+  yolo_imgsz: 640
+  yolo_conf: 0.25
+  smoothing:
+    enabled: false              # lọc OneEuro cho keypoint
+    min_cutoff: 1.0
+    beta: 0.007
+    d_cutoff: 1.0
+
+features:
+  window_size: 30               # 30 mẫu = 2 giây ở 15 fps
+  calibration:
+    enabled: false
+    warmup_seconds: 3.0
+    indices: [3, 4]
+    k: 1.5
+    min_std: 0.0005
+
+model:                          # BiLSTM đã huấn luyện (thư mục chứa fold_*/best_model.pth + norm_mean/std)
+  dir: models/run5_stride2_aug
+  folds: [0]                    # fold nào dùng; nhiều fold = lấy trung bình xác suất
+  hidden_size: 128
+  num_layers: 2
+  bidirectional: true
+  normalize: true               # BẮT BUỘC với model đã train: z-score bằng norm_mean/std của fold
+
+alarm:
+  mode: both                    # model (BiLSTM+FSM) | posture (luật đứng/ngồi/nằm) | both
+  confidence_threshold: 0.75
+  warning_threshold: 0.55
+  persistence_seconds: 0.67     # 10 mẫu ở 15 fps
+  cooldown_seconds: 30
+  stillness_seconds: 2.0
+  recovered_hold_seconds: 2.0
+  ema_alpha: 0.3                # theo mẫu ở 15 fps (tự quy đổi theo dt thật)
+  upright_torso_deg: 45.0
+  lost_counts_as_still: true    # mất người sau va chạm (hay gặp khi người nằm) vẫn tính là bất động
+  lost_hold_seconds: 1.5        # mất người ngắn khi đang nghi ngã: giữ đà tối đa N giây thay vì tụt xác suất ngay
+  upright_grace_seconds: 0.5    # chịu được tư thế đứng thoáng qua sau va chạm trước khi reset bộ đếm xác nhận
+  dedupe_seconds: 30            # 2 bộ phát hiện cùng báo -> chỉ gửi thông báo 1 lần
+  severity:
+    enabled: true
+    motion_threshold: 0.003
+    history_frames: 15
+    severe_seconds: 5.0
+    minor_seconds: 1.5
+    assessment_timeout_seconds: 10.0
+
+posture:                        # luật hình học đứng / ngồi / nằm (chạy song song với BiLSTM)
+  lying_angle_deg: 60.0
+  stand_ratio: 1.5
+  sit_ratio: 1.25
+  knee_ratio: 0.6
+  knee_sit_ratio: 0.3
+  kp_conf_min: 0.3
+  smooth_seconds: 1.0
+  lying_confirm_seconds: 1.5
+  recover_seconds: 2.0
+  reminder_seconds: 60.0
+  lost_seconds: 3.0
+  prior_upright_seconds: 10.0
+  alert_if_lying_at_start: false
+
+notify:
+  sound: true
+  mqtt_host: ""                 # để trống = tắt
+  mqtt_port: 1883
+  mqtt_topic_prefix: zerotouch
+  mqtt_username: ""
+  mqtt_password: ""
+  telegram_bot_token: ""
+  telegram_chat_id: ""
+  discord_webhook_url: ""       # Discord: Server settings > Integrations > Webhooks > Copy Webhook URL
+
+logging:
+  level: INFO
+  run_dir: logs/runs            # meta.json, run.log, frames.csv, keypoints.csv, features.csv, events.jsonl, keyframes/
+  event_db: logs/events.db      # SQLite giữ lịch sử cảnh báo cho sản phẩm
+  save_keypoints: true
+  keyframes: true
+  keyframe_every_seconds: 5.0
+  max_keyframes: 300
