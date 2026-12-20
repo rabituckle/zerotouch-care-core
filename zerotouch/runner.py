@@ -55,7 +55,7 @@ def _safe_cfg(cfg):
 
 def _fit(img, max_w=1400, max_h=860):
     h, w = img.shape[:2]
-    scale = min(max_w / w, max_h / h, 1.0)
+    scale = min(max_w / w, max_h / h, max(1.0, 1000 / w))
     return img if scale >= 1.0 else cv2.resize(img, (int(w * scale), int(h * scale)))
 
 
@@ -87,10 +87,18 @@ def render(frame, res, engine, fps, infer_ms):
     color = (0, 0, 255) if alarm else FSM_COLOR.get(res.fsm_state, (0, 255, 0))
     img = draw_pose(frame, res.det17, color=color)
     f = lambda v, fmt: "-" if v is None else format(v, fmt)
-    lines = [f"t={res.ts:6.2f}s  FPS {fps:4.1f}  infer {infer_ms:3.0f}ms",
-             f"MODEL: p={f(res.p_fall, '.2f')} smooth={res.p_smooth:.2f} fsm={res.fsm_state} win={res.window_fill}",
-             f"POSTURE: raw={res.posture_raw.label} stable={res.posture_stable} angle={f(res.posture_raw.angle, '.0f')}"]
-    draw_text_block(img, lines, color=color)
+    lines = [f"t={res.ts:.1f}s   FPS {fps:.1f}   {infer_ms:.0f}ms",
+             f"FSM: {res.fsm_state}",
+             f"Fall p={f(res.p_fall, '.2f')}   smooth={res.p_smooth:.2f}",
+             f"Posture: {res.posture_stable}   angle={f(res.posture_raw.angle, '.0f')}",
+             f"Raw: {res.posture_raw.label}   win={res.window_fill}"]
+    scale = min(3.0, max(0.9, img.shape[1] / 530))
+    thickness = max(2, round(scale * 2))
+    max_width = max(1, img.shape[1] - 24)
+    text_width = max(cv2.getTextSize(line, cv2.FONT_HERSHEY_SIMPLEX, scale, thickness)[0][0] for line in lines)
+    if text_width > max_width:
+        scale *= max_width / text_width
+    draw_text_block(img, lines, color=color, origin=(12, 12), scale=scale, thickness=thickness)
     if alarm:
         cv2.putText(img, "CANH BAO: NGA / NAM!", (10, img.shape[0] - 20), cv2.FONT_HERSHEY_SIMPLEX, 1.0, (0, 0, 255), 3)
     return img

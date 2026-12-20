@@ -27,12 +27,12 @@ def draw_pose(frame, det, kp_conf_min=0.3, color=(0, 255, 0)):
     return img
 
 
-def draw_text_block(img, lines, color=(255, 255, 255), origin=(8, 8), scale=0.55):
+def draw_text_block(img, lines, color=(255, 255, 255), origin=(8, 8), scale=0.55, thickness=1):
     """Chữ trên nền tối để dễ đọc trên mọi cảnh. Chỉ dùng ASCII (font của OpenCV)."""
     y = origin[1]
     for text in lines:
-        (w, h), base = cv2.getTextSize(text, cv2.FONT_HERSHEY_SIMPLEX, scale, 1)
+        (w, h), base = cv2.getTextSize(text, cv2.FONT_HERSHEY_SIMPLEX, scale, thickness)
         cv2.rectangle(img, (origin[0] - 4, y - 2), (origin[0] + w + 4, y + h + base + 2), (0, 0, 0), -1)
-        cv2.putText(img, text, (origin[0], y + h), cv2.FONT_HERSHEY_SIMPLEX, scale, color, 1, cv2.LINE_AA)
+        cv2.putText(img, text, (origin[0], y + h), cv2.FONT_HERSHEY_SIMPLEX, scale, color, thickness, cv2.LINE_AA)
         y += h + base + 6
     return img

@@ -1,0 +1,73 @@
+% Biên dịch bằng XeLaTeX.
+\documentclass[12pt,a4paper]{article}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\begin{document}
+
+\section{Giới thiệu bài toán}
+\subsection{Bối cảnh và nhu cầu giám sát té ngã}
+% Nêu tình huống sử dụng và đối tượng được hỗ trợ.
+\subsection{Mục tiêu và phạm vi đồ án}
+\subsection{Yêu cầu chức năng và tiêu chí đánh giá}
+
+\section{Cơ sở công nghệ và lựa chọn giải pháp}
+\subsection{Ước lượng tư thế và nhận diện té ngã}
+\subsection{Wi-Fi và giao tiếp giữa các thiết bị}
+\subsection{MQTT và mô hình publish/subscribe}
+\subsection{Lý do lựa chọn và khả năng mở rộng}
+% So sánh các lựa chọn theo độ trễ, chi phí và khả năng tích hợp.
+
+\section{Thiết kế kiến trúc hệ thống}
+\subsection{Sơ đồ tổng thể Edge, broker và thiết bị}
+\subsection{Luồng dữ liệu từ camera đến cảnh báo}
+\subsection{Vai trò của từng thành phần}
+\subsection{Cấu trúc sự kiện và định tuyến theo phòng}
+\subsection{Luồng xác nhận và yêu cầu trợ giúp}
+% Phân biệt hành vi hiện có với phần ACK chưa được subscriber xử lý.
+
+\section{Thiết kế phần cứng}
+\subsection{Lựa chọn ESP32-WROOM và linh kiện}
+\subsection{Sơ đồ nguyên lý và bảng nối dây}
+\subsection{Mạch còi, LED và hai nút nhấn}
+\subsection{Nguồn cấp và lưu ý lắp đặt}
+
+\section{Triển khai phần mềm}
+\subsection{Pipeline xử lý trên máy tính Edge}
+\subsection{BiLSTM, luật tư thế và máy trạng thái}
+\subsection{Publisher và subscriber MQTT}
+\subsection{Firmware ESP32 và xử lý nút nhấn}
+\subsection{Thông báo Discord và trạng thái kết nối}
+\subsection{Quyền riêng tư của hình ảnh và dữ liệu lưu trữ}
+% Mô tả dữ liệu xử lý tại Edge, ảnh snapshot có thể gửi lên Discord và thời hạn lưu.
+
+\section{Thực nghiệm và đánh giá}
+\subsection{Môi trường, dữ liệu và kịch bản demo}
+\subsection{Kết quả nhận diện trên video}
+\subsection{Ma trận nhầm lẫn và các chỉ số đánh giá}
+\subsection{Độ trễ từ sự kiện đến còi và Discord}
+\subsection{Hành vi khi mất kết nối và khi bấm nút}
+\subsection{Hạn chế quan sát được}
+% Điền số đo từ CSV batch và log thực nghiệm, ghi rõ cách đo.
+
+\section{Phân tích kinh tế}
+\subsection{Phạm vi tính chi phí và giả định}
+\subsection{Chi phí đầu tư ban đầu (CapEx)}
+\subsection{Chi phí vận hành (OpEx) và tổng chi phí sở hữu (TCO)}
+\subsection{Lợi ích kỳ vọng và cách định lượng}
+\subsection{Phân tích độ nhạy với kịch bản cơ sở và thận trọng}
+\subsection{Nguồn giá và giới hạn của ước tính}
+% Ghi ngày lấy giá, đơn vị tiền, thời hạn tính và giả định về lợi ích.
+
+\section{Kết luận và hướng phát triển}
+\subsection{Kết quả đạt được}
+\subsection{Giới hạn và hướng phát triển}
+
+\section{Tài liệu tham khảo}
+% Bổ sung tài liệu chuẩn công nghệ, nguồn mô hình và nguồn giá đã sử dụng.
+
+\end{document}

@@ -3,22 +3,32 @@
 #include <ArduinoJson.h>
 #include <cstring>
 
-// ====== CẤU HÌNH: sửa các giá trị này trước khi nạp ======
-const char *WIFI_SSID = "TEN_WIFI_2G4";
-const char *WIFI_PASSWORD = "MAT_KHAU_WIFI";
-const char *MQTT_HOST = "192.168.1.10";  // IP máy tính chạy Mosquitto; không dùng localhost
+const char *WIFI_SSID = "IT Hoc Bach Khoa";
+const char *WIFI_PASSWORD = "20052005";
+const char *MQTT_HOST = "192.168.100.84";
 const uint16_t MQTT_PORT = 1883;
 const char *MQTT_USERNAME = "";          // để trống nếu Mosquitto cho phép anonymous
 const char *MQTT_PASSWORD = "";
 const char *MQTT_PREFIX = "zerotouch";
 const char *ROOM_ID = "room1";
 
-// ESP32-WROOM DevKit pin map
-const uint8_t BUZZER_PIN = 25;  // điều khiển transistor NPN, không kéo còi trực tiếp từ GPIO
-const uint8_t BUTTON_PIN = 26;  // nút nối GPIO26 xuống GND, dùng INPUT_PULLUP
-const uint8_t RED_LED_PIN = 27;
-const uint8_t GREEN_LED_PIN = 14;
-const uint8_t HELP_BUTTON_PIN = 33;  // nút gọi trợ giúp riêng, nối xuống GND
+// ESP32-S3 pin map
+const uint8_t BUZZER_PIN = 4;  // điều khiển transistor, không nối còi trực tiếp vào GPIO
+const uint8_t BUTTON_PIN = 5;
+const uint8_t HELP_BUTTON_PIN = 6;
+const uint8_t RED_LED_PIN = 7;
+const uint8_t GREEN_LED_PIN = 8;
+
+// Chọn một chế độ rồi Upload lại để thử từng phần.
+#define MODE_LEDS 1
+#define MODE_BUTTONS 2
+#define MODE_BUZZER 3
+#define MODE_FULL 4
+#define RUN_MODE MODE_FULL
+
+// Tạm thời chỉ nối LED. Bật từng phần sau khi đã nối mạch tương ứng.
+#define ENABLE_BUZZER 0
+#define ENABLE_BUTTONS 0
 
 const uint32_t DEBOUNCE_MS = 50;
 const uint32_t BEEP_ON_MS = 300;
@@ -56,7 +66,9 @@ bool greenBlinkOn = false;
 
 void setBuzzer(bool on) {
   buzzerOn = on;
+#if ENABLE_BUZZER || RUN_MODE == MODE_BUZZER
   digitalWrite(BUZZER_PIN, on ? HIGH : LOW);
+#endif
   buzzerPhaseAt = millis();
 }
 
@@ -248,14 +260,23 @@ void updateIndicatorsAndBuzzer() {
 
 void setup() {
   Serial.begin(115200);
+#if ENABLE_BUZZER || RUN_MODE == MODE_BUZZER
   pinMode(BUZZER_PIN, OUTPUT);
+#endif
   pinMode(RED_LED_PIN, OUTPUT);
   pinMode(GREEN_LED_PIN, OUTPUT);
+#if ENABLE_BUTTONS || RUN_MODE == MODE_BUTTONS || RUN_MODE == MODE_BUZZER
   pinMode(BUTTON_PIN, INPUT_PULLUP);
   pinMode(HELP_BUTTON_PIN, INPUT_PULLUP);
+#endif
   setBuzzer(false);
   digitalWrite(RED_LED_PIN, LOW);
   digitalWrite(GREEN_LED_PIN, LOW);
+
+#if RUN_MODE != MODE_FULL
+  Serial.println("ESP32-S3 module demo ready.");
+  return;
+#endif
 
   eventTopic = String(MQTT_PREFIX) + "/" + ROOM_ID + "/fall";
   ackTopic = String(MQTT_PREFIX) + "/" + ROOM_ID + "/ack";
@@ -278,12 +299,36 @@ void setup() {
 }
 
 void loop() {
+#if RUN_MODE == MODE_LEDS
+  digitalWrite(RED_LED_PIN, HIGH);
+  digitalWrite(GREEN_LED_PIN, LOW);
+  delay(1000);
+  digitalWrite(RED_LED_PIN, LOW);
+  digitalWrite(GREEN_LED_PIN, HIGH);
+  delay(1000);
+#elif RUN_MODE == MODE_BUTTONS
+  digitalWrite(RED_LED_PIN, digitalRead(BUTTON_PIN) == LOW ? HIGH : LOW);
+  digitalWrite(GREEN_LED_PIN, digitalRead(HELP_BUTTON_PIN) == LOW ? HIGH : LOW);
+  delay(10);
+#elif RUN_MODE == MODE_BUZZER
+  // Bấm nút tắt còi để thử còi qua transistor.
+  digitalWrite(BUZZER_PIN, digitalRead(BUTTON_PIN) == LOW ? HIGH : LOW);
+  delay(10);
+#elif RUN_MODE == MODE_FULL
   connectWifi();
+  Serial.print("WiFi status: ");
+Serial.println(WiFi.status());
+
+Serial.print("ESP32 IP: ");
+Serial.println(WiFi.localIP());
   connectMqtt();
   if (mqttClient.connected()) mqttClient.loop();
+#if ENABLE_BUTTONS
   handleButton();
   handleHelpButton();
+#endif
   if (helpRequestPending && mqttClient.connected()) publishHelpRequest();
   updateIndicatorsAndBuzzer();
   delay(2);
+#endif
 }
