@@ -44,8 +44,8 @@ For the LED-only pipeline demo, set `RUN_MODE` to `MODE_FULL` and leave `ENABLE_
 ## Behavior
 
 - `fall_confirmed`, `lying_detected`, or `lying_reminder`: start the buzzer and flash the red LED.
-- Mute button (GPIO26): stop the buzzer locally until `recovered` or `lying_cleared`; red LED stays on meanwhile.
-- Help button (GPIO33): publish `help_requested` on `zerotouch/room1/help`, even when there is no fall alert. A request pressed while MQTT is disconnected is queued in RAM and published after reconnection.
+- Mute button (GPIO5): stop the buzzer locally until `recovered` or `lying_cleared`; red LED stays on meanwhile.
+- Help button (GPIO6): publish `help_requested` on `zerotouch/room1/help`, even when there is no fall alert. A request pressed while MQTT is disconnected is queued in RAM and published after reconnection.
 - Buzzer stops automatically after 30 seconds; red LED stays on until the clear event.
 - Green LED is on while MQTT is connected and blinks otherwise.
 
