@@ -75,11 +75,24 @@ class ClassifierTest(unittest.TestCase):
         b = FallClassifier(H.MODEL_DIR, folds=[0], normalize=False).predict(x)
         self.assertNotAlmostEqual(a, b, places=3)
 
+    @unittest.skipUnless(os.path.isfile(os.path.join(H.MODEL_DIR, "fold_1", "best_model.pth")),
+                         "cần thêm fold_1 trong models/")
     def test_multiple_folds_average(self):
         x = np.random.RandomState(5).randn(30, 15).astype(np.float32)
         singles = [FallClassifier(H.MODEL_DIR, folds=[f]).predict(x) for f in (0, 1)]
         both = FallClassifier(H.MODEL_DIR, folds=[0, 1]).predict(x)
         self.assertAlmostEqual(both, float(np.mean(singles)), places=5)
+
+    def test_ensemble_averages_member_predictions(self):
+        x = np.random.RandomState(5).randn(30, 15).astype(np.float32)
+        clf = FallClassifier(H.MODEL_DIR, folds=[0, 0], normalize=True)
+        net0, mean0, std0 = clf.members[0]
+        net1, mean1, std1 = clf.members[1]
+        clf.members[1] = (net1, mean1 + 1.0, std1)
+        p0 = float(net0.predict_proba((x - mean0) / (std0 + 1e-8))[1])
+        p1 = float(net1.predict_proba((x - (mean1 + 1.0)) / (std1 + 1e-8))[1])
+        self.assertNotAlmostEqual(p0, p1, places=4)
+        self.assertAlmostEqual(clf.predict(x), float(np.mean([p0, p1])), places=6)
 
     def test_missing_checkpoint_has_helpful_error(self):
         with self.assertRaises(FileNotFoundError) as cm:

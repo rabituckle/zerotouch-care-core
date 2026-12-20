@@ -18,6 +18,7 @@ log = logging.getLogger("zerotouch.sources")
 
 # Giảm trễ cho luồng trực tiếp. KHÔNG áp dụng cho file (có thể làm rơi frame cuối).
 LIVE_FFMPEG_OPTIONS = "fflags;nobuffer|flags;low_delay"
+_FFMPEG_ENV_LOCK = threading.Lock()
 VIDEO_EXTS = (".mp4", ".avi", ".mov", ".mkv", ".webm", ".m4v")
 _ROTATIONS = {"cw": cv2.ROTATE_90_CLOCKWISE, "ccw": cv2.ROTATE_90_COUNTERCLOCKWISE, "180": cv2.ROTATE_180}
 
@@ -46,8 +47,9 @@ class FileSource:
         if not os.path.isfile(path):
             raise FileNotFoundError(f"Không thấy video: {path}")
         self.path, self.rotate, self.loop = path, rotate, loop
-        os.environ.pop("OPENCV_FFMPEG_CAPTURE_OPTIONS", None)
-        self._cap = cv2.VideoCapture(path, cv2.CAP_FFMPEG)
+        with _FFMPEG_ENV_LOCK:
+            os.environ.pop("OPENCV_FFMPEG_CAPTURE_OPTIONS", None)
+            self._cap = cv2.VideoCapture(path, cv2.CAP_FFMPEG)
         if not self._cap.isOpened():
             raise IOError(f"Không mở được video: {path}")
         self.fps = self._cap.get(cv2.CAP_PROP_FPS) or 30.0
@@ -102,8 +104,16 @@ class CameraSource:
         if isinstance(self.source, int):
             self._cap = cv2.VideoCapture(self.source)
         else:
-            os.environ["OPENCV_FFMPEG_CAPTURE_OPTIONS"] = LIVE_FFMPEG_OPTIONS
-            self._cap = cv2.VideoCapture(self.source, cv2.CAP_FFMPEG)
+            with _FFMPEG_ENV_LOCK:
+                prev = os.environ.get("OPENCV_FFMPEG_CAPTURE_OPTIONS")
+                try:
+                    os.environ["OPENCV_FFMPEG_CAPTURE_OPTIONS"] = LIVE_FFMPEG_OPTIONS
+                    self._cap = cv2.VideoCapture(self.source, cv2.CAP_FFMPEG)
+                finally:
+                    if prev is None:
+                        os.environ.pop("OPENCV_FFMPEG_CAPTURE_OPTIONS", None)
+                    else:
+                        os.environ["OPENCV_FFMPEG_CAPTURE_OPTIONS"] = prev
         self._cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
 
     def _reader(self):
