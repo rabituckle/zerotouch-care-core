@@ -10,7 +10,8 @@ from zerotouch.engine import Event
 from unittest import mock
 
 from zerotouch.config import load_config
-from zerotouch.notify import AlertGate, DiscordSink, MqttSink, Notifier, build_notifier
+from zerotouch.notify import AlertGate, MqttSink, Notifier, build_notifier
+from tools.discord_subscriber import send_to_discord
 
 
 class Rec:
@@ -102,12 +103,12 @@ class FakeResp:
     def __init__(self, code=204): self.status_code, self.text = code, ""
 
 
-class DiscordSinkTest(unittest.TestCase):
+class DiscordSubscriberTest(unittest.TestCase):
     payload = {"event": "fall_confirmed", "message": "CANH BAO: te nga", "snapshot": None}
 
     def test_text_message_is_json_post(self):
-        with mock.patch("requests.post", return_value=FakeResp()) as post:
-            DiscordSink("https://discord.com/api/webhooks/1/abc")._send(dict(self.payload))
+        with mock.patch("tools.discord_subscriber.requests.post", return_value=FakeResp()) as post:
+            send_to_discord("https://discord.com/api/webhooks/1/abc", dict(self.payload))
         args, kw = post.call_args
         self.assertEqual(args[0], "https://discord.com/api/webhooks/1/abc")
         self.assertIn("CANH BAO", kw["json"]["content"])
@@ -116,26 +117,24 @@ class DiscordSinkTest(unittest.TestCase):
         img = os.path.join(tempfile.mkdtemp(), "s.jpg")
         import cv2
         cv2.imwrite(img, np.zeros((8, 8, 3), np.uint8))
-        with mock.patch("requests.post", return_value=FakeResp()) as post:
-            DiscordSink("https://x/y")._send({**self.payload, "snapshot": img})
+        with mock.patch("tools.discord_subscriber.requests.post", return_value=FakeResp()) as post:
+            send_to_discord("https://x/y", {**self.payload, "snapshot": img})
         kw = post.call_args[1]
         self.assertIn("file", kw["files"])
         self.assertIn("CANH BAO", json.loads(kw["data"]["payload_json"])["content"])
 
     def test_errors_do_not_raise(self):
-        with mock.patch("requests.post", side_effect=RuntimeError("mạng lỗi")):
-            DiscordSink("https://x/y")._send(dict(self.payload))
-        with mock.patch("requests.post", return_value=FakeResp(429)):
-            DiscordSink("https://x/y")._send(dict(self.payload))
-        with mock.patch("requests.post", return_value=FakeResp(404)):
-            DiscordSink("https://x/y")._send(dict(self.payload))
+        with mock.patch("tools.discord_subscriber.requests.post", side_effect=RuntimeError("mạng lỗi")):
+            send_to_discord("https://x/y", dict(self.payload))
+        with mock.patch("tools.discord_subscriber.requests.post", return_value=FakeResp(429)):
+            send_to_discord("https://x/y", dict(self.payload))
+        with mock.patch("tools.discord_subscriber.requests.post", return_value=FakeResp(404)):
+            send_to_discord("https://x/y", dict(self.payload))
 
-    def test_sink_added_only_when_configured_and_secret_masked(self):
-        cfg = load_config(overrides=["notify.sound=false"])
-        self.assertFalse(any(isinstance(s, DiscordSink) for s in build_notifier(cfg, None, "all").sinks))
-        cfg = load_config(overrides=["notify.sound=false", "notify.discord_webhook_url=https://discord.com/api/webhooks/1/abc"])
-        self.assertTrue(any(isinstance(s, DiscordSink) for s in build_notifier(cfg, None, "all").sinks))
-        self.assertFalse(any(isinstance(s, DiscordSink) for s in build_notifier(cfg, None, "console").sinks))
+    def test_discord_secret_is_masked_and_not_sent_directly_by_notifier(self):
+        cfg = load_config(overrides=["notify.sound=false", "notify.mqtt_host=",
+                                     "notify.discord_webhook_url=https://discord.com/api/webhooks/1/abc"])
+        self.assertEqual(len(build_notifier(cfg, None, "all").sinks), 1)
         from zerotouch.runner import _safe_cfg
         self.assertEqual(_safe_cfg(cfg)["notify"]["discord_webhook_url"], "***")
 

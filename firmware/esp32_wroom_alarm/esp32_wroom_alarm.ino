@@ -59,6 +59,7 @@ bool helpButtonRaw = HIGH;
 bool helpButtonStable = HIGH;
 uint32_t helpButtonChangedAt = 0;
 bool helpRequestPending = false;
+bool wifiWasConnected = false;
 uint32_t lastWifiAttemptAt = 0;
 uint32_t lastMqttAttemptAt = 0;
 uint32_t lastGreenBlinkAt = 0;
@@ -151,7 +152,19 @@ void onMqttMessage(char *topic, byte *payload, unsigned int length) {
 }
 
 void connectWifi() {
-  if (WiFi.status() == WL_CONNECTED) return;
+  const bool connected = (WiFi.status() == WL_CONNECTED);
+  if (connected) {
+    if (!wifiWasConnected) {
+      wifiWasConnected = true;
+      Serial.print("Wi-Fi connected. IP: ");
+      Serial.println(WiFi.localIP());
+    }
+    return;
+  }
+  if (wifiWasConnected) {
+    wifiWasConnected = false;
+    Serial.println("Wi-Fi disconnected.");
+  }
   const uint32_t now = millis();
   if (now - lastWifiAttemptAt < WIFI_RETRY_MS) return;
   lastWifiAttemptAt = now;
@@ -316,11 +329,6 @@ void loop() {
   delay(10);
 #elif RUN_MODE == MODE_FULL
   connectWifi();
-  Serial.print("WiFi status: ");
-Serial.println(WiFi.status());
-
-Serial.print("ESP32 IP: ");
-Serial.println(WiFi.localIP());
   connectMqtt();
   if (mqttClient.connected()) mqttClient.loop();
 #if ENABLE_BUTTONS

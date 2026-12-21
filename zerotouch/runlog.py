@@ -100,6 +100,7 @@ class RunLog:
         self._feat.writerow(FEATURE_COLUMNS)
         self._events_f = open(os.path.join(self.dir, "events.jsonl"), "w", encoding="utf-8")
         self.counts = {"frames": 0, "frames_with_person": 0}
+        self._handlers = []
         self._setup_logging(level, console)
         self._write_meta()
         logger.info("Run %s -> %s", self.meta["run_id"], self.dir)
@@ -108,19 +109,18 @@ class RunLog:
     def _setup_logging(self, level, console):
         logger.setLevel(logging.DEBUG)
         logger.propagate = False
-        for h in list(logger.handlers):
-            logger.removeHandler(h)
-            h.close()
         fmt = logging.Formatter("%(asctime)s %(levelname)-7s %(name)s: %(message)s", "%H:%M:%S")
         fh = logging.FileHandler(os.path.join(self.dir, "run.log"), encoding="utf-8")
         fh.setLevel(logging.DEBUG)
         fh.setFormatter(fmt)
         logger.addHandler(fh)
+        self._handlers.append(fh)
         if console:
             sh = logging.StreamHandler()
             sh.setLevel(getattr(logging, str(level).upper(), logging.INFO))
             sh.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(message)s", "%H:%M:%S"))
             logger.addHandler(sh)
+            self._handlers.append(sh)
 
     # -- ghi dữ liệu --------------------------------------------------------
     def log_frame(self, row):
@@ -183,6 +183,7 @@ class RunLog:
         for f in (self._frames_f, self._kp_f, self._feat_f, self._events_f):
             if f:
                 f.close()
-        for h in list(logger.handlers):
+        for h in list(self._handlers):
             logger.removeHandler(h)
             h.close()
+        self._handlers.clear()

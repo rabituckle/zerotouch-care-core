@@ -34,7 +34,7 @@ def main():
             print(text)
             return
         print(f"[{data.get('event')}] {data.get('message')} | {data.get('timestamp')}")
-        if data.get("event") in ("fall_detected", "fall_reminder"):
+        if data.get("event") in ("fall_confirmed", "lying_detected", "lying_reminder"):
             print("\a\a\a", end="", flush=True)
 
     client.on_connect, client.on_message = on_connect, on_message
