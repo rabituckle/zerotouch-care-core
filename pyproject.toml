@@ -11,6 +11,13 @@ dependencies = ["numpy", "opencv-python", "mediapipe", "pyyaml"]
 
 [project.scripts]
 zerotouch = "zerotouch.cli:main"
+zerotouch-web = "zerotouch.web:main"
+
+[project.optional-dependencies]
+web = ["fastapi>=0.115,<1", "uvicorn[standard]>=0.30,<1", "paho-mqtt>=1.6.1"]
+
+[tool.setuptools.package-data]
+zerotouch = ["web_static/*"]
 
 [tool.setuptools.packages.find]
 include = ["zerotouch*"]

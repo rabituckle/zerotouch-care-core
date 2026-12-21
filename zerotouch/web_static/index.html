@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="vi">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ZeroTouch Care · Giám sát</title><link rel="stylesheet" href="/static/style.css"><script src="/static/app.js" defer></script></head>
+<body>
+<aside class="sidebar">
+  <a class="brand" href="/"><span class="brand-icon">✚</span><span>ZeroTouch<span class="brand-light"> Care</span><small>HỆ THỐNG CHĂM SÓC IOT</small></span></a>
+  <div class="workspace"><span class="workspace-icon">⌂</span><div>Không gian giám sát<small id="room-side">Đang kết nối…</small></div><span class="dot green"></span></div>
+  <div class="nav-label">KHÔNG GIAN LÀM VIỆC</div>
+  <nav aria-label="Điều hướng chính">
+    <button class="nav-item active" data-page="monitor"><span>▦</span>Giám sát trực tiếp<i>01</i></button>
+    <button class="nav-item" data-page="history"><span>◷</span>Lịch sử sự kiện<i id="nav-count">0</i></button>
+    <button class="nav-item" data-page="devices"><span>⌘</span>Thiết bị & kết nối</button>
+    <button class="nav-item" data-page="evaluation"><span>▥</span>Tổng quan dữ liệu</button>
+    <button class="nav-item" data-page="settings"><span>⚙</span>Cấu hình hệ thống</button>
+  </nav>
+  <div class="sidebar-bottom"><div class="edge-icon">◇</div><strong>Xử lý tại thiết bị</strong><p>Phân tích hình ảnh trên máy chủ cục bộ của bạn.</p><div class="local-label"><span class="dot green"></span> LOCAL WORKSPACE</div></div>
+  <div class="profile"><span class="avatar">ZT</span><div>Người giám sát<small>Phiên làm việc cục bộ</small></div></div>
+</aside>
+<div class="shell">
+  <header><div class="breadcrumb">Không gian làm việc <span>/</span> <strong id="breadcrumb">Giám sát trực tiếp</strong></div><div class="header-right"><span id="web-status" class="pill neutral">Đang kết nối</span><time id="clock"></time><span class="avatar small">ZT</span></div></header>
+  <main>
+    <div class="page-heading"><div><div class="eyebrow">ZEROTOUCH CARE / CONTROL CENTER</div><h1 id="page-title">Giám sát trực tiếp</h1><p id="page-description">Theo dõi không gian, phát hiện sớm và chủ động chăm sóc.</p></div><div class="heading-meta"><span class="pill neutral" id="room-label">—</span><span class="pill neutral" id="source-badge">Chưa chạy</span></div></div>
+    <div id="notice" role="alert" hidden></div>
+    <section id="page-monitor" class="page">
+      <div class="summary-grid">
+        <article class="summary"><span class="summary-icon blue">⌁</span><div><small>Nguồn hình ảnh</small><strong id="camera-summary">Chưa chạy</strong></div><span id="camera-dot" class="dot"></span></article>
+        <article class="summary"><span class="summary-icon purple">◎</span><div><small>Nhận diện hiện tại</small><strong id="detection-summary">Chưa có dữ liệu</strong></div></article>
+        <article class="summary"><span class="summary-icon amber">⚑</span><div><small>Cảnh báo cần tiếp nhận</small><strong id="pending-count">0 <em>sự kiện</em></strong></div></article>
+        <article class="summary"><span class="summary-icon teal">⌘</span><div><small>Thiết bị tại phòng</small><strong id="device-summary">Chưa có dữ liệu</strong></div></article>
+      </div>
+      <div class="monitor-grid">
+        <div class="video-column">
+          <article class="card video-card">
+            <div class="card-heading"><div><span class="live-dot"></span><h2>Không gian giám sát</h2><span id="video-room" class="subtle">—</span></div><label class="toggle"><input type="checkbox" id="pose-toggle" checked><span>Lớp pose</span></label></div>
+            <div class="video-stage"><img id="video" alt="Hình ảnh từ nguồn đang giám sát" hidden><div id="video-placeholder"><div class="camera-symbol">▣</div><h3>Sẵn sàng quan sát</h3><p>Chọn nguồn hình ảnh và bắt đầu phiên giám sát.<br>Bạn có thể thử mô phỏng mà không cần camera.</p><span class="stage-tag">MỘT PHÒNG · MỘT NGUỒN HÌNH ẢNH</span></div><div id="video-label" hidden></div><div id="video-stale" hidden>Nguồn đã dừng · Hình ảnh cuối cùng</div><div class="stage-corners"></div></div>
+            <div class="video-footer"><span><span id="stream-dot" class="dot"></span><span id="stream-label">Chờ nguồn hình ảnh</span></span><span id="stream-metrics">— FPS <b>·</b> — ms</span></div>
+          </article>
+          <article class="card source-card"><div class="card-heading"><h2>Điều khiển phiên giám sát</h2><span class="subtle">Xử lý trên máy chủ</span></div>
+            <form id="source-form"><div class="source-fields"><label>Nguồn<select id="source-kind"><option value="sim">Mô phỏng · không cần camera</option><option value="camera">Camera / Webcam / RTSP</option><option value="video">Video trong thư mục video/</option></select></label><label id="camera-field" hidden>Địa chỉ hoặc chỉ số webcam<input id="camera-source" value="0" placeholder="0 hoặc http://192.168.1.50:8080/video"></label><label id="video-field" hidden>Video<select id="video-source"></select></label><label>Phương pháp<select id="mode"><option value="both">Mô hình + Luật tư thế</option><option value="model">Mô hình BiLSTM</option><option value="posture">Luật tư thế</option></select></label><label>Xoay hình<select id="rotate"><option value="none">Không xoay</option><option value="cw">90° phải</option><option value="ccw">90° trái</option><option value="180">180°</option></select></label></div><div class="source-actions"><label class="check"><input id="notify-toggle" type="checkbox">Gửi cảnh báo qua kênh đã cấu hình</label><div><button id="start-btn" class="button primary" type="submit">▶ Bắt đầu</button><button id="stop-btn" class="button" type="button" disabled>■ Dừng</button></div></div><p id="sim-note" class="helper">Mô phỏng sử dụng bộ phân loại giả để thử luồng cảnh báo. Không gửi cảnh báo ra thiết bị.</p></form>
+          </article>
+        </div>
+        <div class="insight-column">
+          <article class="card alert-card" id="alert-card"><div class="alert-top"><span class="alert-symbol">✓</span><span class="eyebrow" id="alert-eyebrow">HỘP THƯ CẢNH BÁO</span><span id="alert-number" class="pill neutral">0</span></div><h2 id="alert-title">Chưa có cảnh báo cần xử lý</h2><p id="alert-description">Các cảnh báo sẽ được giữ tại đây cho đến khi bạn tiếp nhận.</p><div id="alert-actions" hidden><button class="button primary" id="ack-btn">✓ Đã tiếp nhận</button><button class="button" id="snapshot-btn">Xem ảnh</button></div><div class="alert-foot">Tiếp nhận không tắt còi và không xác nhận phục hồi.</div></article>
+          <article class="card detection-card"><div class="card-heading"><h2>Trạng thái phát hiện</h2><span class="tiny-label">REALTIME</span></div><div id="state-display" class="state-display"><span class="state-ring">◎</span><strong id="fsm-label">Chưa chạy</strong><small id="person-label">Chờ dữ liệu từ nguồn</small></div><dl class="metrics"><div><dt>Tư thế hiện tại</dt><dd id="posture">—</dd></div><div><dt>Điểm mô hình <span title="Điểm đầu ra mô hình, không phải độ chính xác">ⓘ</span></dt><dd id="score">—</dd></div></dl><div class="score-track"><div id="score-bar"></div></div><div class="model-foot"><span id="model-label">Chưa nạp mô hình</span><span id="mode-label">—</span></div></article>
+          <article class="card connectivity-card"><div class="card-heading"><h2>Kết nối IoT</h2><button class="text-button" data-page="devices">Chi tiết ↗</button></div><div class="connection-row"><span class="connection-icon">⌁</span><div>MQTT Broker<small>Luồng sự kiện thiết bị</small></div><span id="mqtt-badge" class="pill neutral">—</span></div><div class="connection-row"><span class="connection-icon">⌘</span><div>ESP32 Room Unit<small id="device-seen">Chưa nhận trạng thái</small></div><span id="device-badge" class="pill neutral">—</span></div></article>
+        </div>
+      </div>
+    </section>
+    <section id="page-history" class="page" hidden><article class="card intro-card"><h2>Mỗi sự kiện, một dấu vết rõ ràng</h2><p>Lịch sử được lưu trên máy chủ và giữ lại khi tải lại trang. Tiếp nhận và phục hồi được ghi riêng.</p></article></section>
+    <section id="events-section" class="card"><div class="card-heading"><div><h2 id="events-title">Nhật ký sự kiện</h2><span class="count-label" id="events-count">0 sự kiện</span></div><div class="filters"><select id="event-filter" aria-label="Lọc loại sự kiện"><option value="all">Tất cả sự kiện</option><option value="pending">Chưa tiếp nhận</option><option value="alerts">Cảnh báo</option><option value="real">Dữ liệu thực</option><option value="sim">Mô phỏng</option></select><input id="date-filter" type="date" aria-label="Lọc ngày"><button class="text-button" id="export-btn">↓ Xuất CSV</button></div></div><div class="table-wrap"><table><thead><tr><th>THỜI GIAN</th><th>SỰ KIỆN / NGUỒN</th><th>PHÒNG</th><th>ĐIỂM MÔ HÌNH</th><th>TRẠNG THÁI XỬ LÝ</th><th>CHI TIẾT</th></tr></thead><tbody id="events-body"></tbody></table><div id="events-empty" class="empty-state"><span>◷</span><strong>Chưa có sự kiện</strong><p>Bắt đầu phiên giám sát để ghi nhận hoạt động tại phòng.</p></div></div><div class="table-foot"><span>Hiển thị tối đa 1.000 sự kiện gần nhất</span><span>● Lưu trữ cục bộ</span></div></section>
+    <section id="page-devices" class="page" hidden><div class="detail-grid"><article class="card detail-card"><span class="summary-icon blue">⌁</span><h2>MQTT Broker</h2><p id="mqtt-detail">Chưa kết nối</p><small>Kết nối nhận trạng thái thiết bị, nút trợ giúp và ACK từ ESP32 theo phòng đang cấu hình.</small></article><article class="card detail-card"><span class="summary-icon teal">⌘</span><h2>ESP32 Room Unit</h2><p id="device-detail">Chưa có dữ liệu</p><small>Trạng thái Online/Offline do firmware gửi. Chưa có phản hồi trạng thái còi/LED theo thời gian thực.</small></article><article class="card detail-card"><h2>Nút vật lý tại phòng</h2><p>Tắt còi và yêu cầu trợ giúp</p><small>ACK từ nút tắt còi không thay thế việc người chăm sóc tiếp nhận. Tắt còi từ web cần bổ sung hỗ trợ firmware.</small><p id="device-ack">Chưa nhận ACK từ thiết bị trong phiên này.</p></article></div></section>
+    <section id="page-evaluation" class="page" hidden><article class="card intro-card"><h2>Tổng quan dữ liệu đã ghi</h2><p>Số liệu trong tối đa 1.000 sự kiện gần nhất; không phải chỉ số độ chính xác mô hình.</p></article><div class="summary-grid" id="evaluation-stats"></div><article class="card detail-card"><h2>Đánh giá độ chính xác</h2><p>Cần video có nhãn đối chiếu để tính precision, recall và F1. Dashboard không tự suy ra các chỉ số này từ lịch sử cảnh báo.</p><code>python tools/evaluate_video_batch.py --video-dir video</code></article></section>
+    <section id="page-settings" class="page" hidden><article class="card intro-card"><h2>Cấu hình đang sử dụng</h2><p>Các ngưỡng đọc từ cấu hình khi khởi động máy chủ. Đổi chế độ và nguồn trong màn Giám sát; sửa config/config.yaml hoặc .env rồi khởi động lại để đổi cấu hình mặc định.</p></article><article class="card detail-card"><dl id="config-list" class="settings-list"></dl></article></section>
+    <footer><span>ZeroTouch Care <b>·</b> Quan sát chủ động. Chăm sóc kịp thời.</span><span>EDGE INTELLIGENCE / IOT</span></footer>
+  </main>
+</div>
+<dialog id="event-dialog"><div class="dialog-header"><h2>Chi tiết sự kiện</h2><button class="button" id="close-dialog" aria-label="Đóng">✕</button></div><div id="event-detail"></div></dialog>
+</body></html>

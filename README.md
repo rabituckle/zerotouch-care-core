@@ -8,6 +8,8 @@ Xin cảm ơn tác giả dự án [egi03/ai-fall-detection-system](https://githu
 
 ## Tính năng
 
+- Web dashboard responsive: giám sát, nguồn camera/video/mô phỏng, lớp pose, tiếp nhận cảnh báo, lịch sử SQLite, xuất CSV và trạng thái MQTT/ESP32. Xem [hướng dẫn web](docs/WEB_DASHBOARD.md).
+
 - Nhận video từ file, camera điện thoại Android, webcam USB, camera IP/RTSP và dataset CAUCAFall.
 - Ước lượng pose bằng MediaPipe hoặc YOLO Pose. BiLSTM dùng keypoint MediaPipe; luật tư thế có thể chạy với cả hai backend.
 - Chạy hai nhánh phát hiện song song:
